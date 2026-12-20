@@ -20,6 +20,7 @@ public final class Rules {
         public Integer count, minDelay, maxDelay, maxNearby, spawnRange; // null = spawner's own value
         public double loot = 1.0, xp = 1.0;
         public Set<String> mobs = new LinkedHashSet<>(); // empty = any mob
+        public boolean ignoreLight; 
 
         boolean contains(String d, BlockPos p) {
             if (!dim.equals(d)) return false;
