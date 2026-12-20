@@ -81,6 +81,8 @@ public final class SpawnerCommands {
         id.then(intProp("maxdelay", 1, 1_000_000, true, (r, v) -> r.maxDelay = v));
         id.then(intProp("maxnearby", 1, 1000, true, (r, v) -> r.maxNearby = v));
         id.then(intProp("spawnrange", 1, 32, true, (r, v) -> r.spawnRange = v));
+        id.then(Commands.literal("ignorelight").then(Commands.argument("value", BoolArgumentType.bool())
+        .executes(c -> edit(c, r -> r.ignoreLight = BoolArgumentType.getBool(c, "value")))));
         id.then(Commands.literal("always").then(Commands.argument("value", BoolArgumentType.bool())
                 .executes(c -> edit(c, r -> r.always = BoolArgumentType.getBool(c, "value")))));
         id.then(Commands.literal("noai").then(Commands.argument("value", BoolArgumentType.bool())
@@ -98,6 +100,21 @@ public final class SpawnerCommands {
         root.then(Commands.literal("edit").then(id));
 
         // Global whitelist: /sc mob allow|deny|list|clear
+        root.then(Commands.literal("rename")
+        .then(Commands.argument("id", StringArgumentType.word()).suggests(REGIONS)
+                .then(Commands.argument("newid", StringArgumentType.word()).executes(c -> {
+                    Rules.Region r = Rules.byId(StringArgumentType.getString(c, "id"));
+                    if (r == null) return fail(c);
+                    String n = StringArgumentType.getString(c, "newid");
+                    Rules.Region clash = Rules.byId(n);
+                    if (clash != null && clash != r) {
+                        c.getSource().sendFailure(Component.literal("A region named " + n + " already exists"));
+                        return 0;
+                    }
+                    String old = r.id;
+                    r.id = n; Rules.save();
+                    msg(c, "Renamed " + old + " to " + n); return 1;
+                }))));
         root.then(Commands.literal("mob")
                 .then(Commands.literal("allow").then(Commands.argument("mob", StringArgumentType.greedyString()).suggests(MOBS)
                         .executes(c -> {
@@ -139,6 +156,7 @@ public final class SpawnerCommands {
     private static int create(CommandContext<CommandSourceStack> c, Integer range) {
         BlockPos p = BlockPosArgument.getBlockPos(c, "pos");
         Rules.Region r = new Rules.Region();
+         while (Rules.byId("region" + Rules.data.nextId) != null) Rules.data.nextId++;
         r.id = "region" + Rules.data.nextId++;
         r.dim = c.getSource().getLevel().dimension().toString();
         r.x = p.getX(); r.y = p.getY(); r.z = p.getZ();
@@ -146,8 +164,10 @@ public final class SpawnerCommands {
         r.range = range;
         Rules.data.regions.add(r);
         Rules.save();
-        msg(c, "Created " + r.id + ": spawners within " + r.radius + " blocks of " + r.x + " " + r.y + " " + r.z
-                + " now work (player range " + (range == null ? "default " + Rules.data.defaultRange : range) + ")");
+        msg(c, "range=" + (r.range == null ? "default(" + Rules.data.defaultRange + ")" : r.range) + " always=" + r.always
+        + " ignoreLight=" + r.ignoreLight
+        + " count=" + r.count + " minDelay=" + r.minDelay + " maxDelay=" + r.maxDelay
+        + " maxNearby=" + r.maxNearby + " spawnRange=" + r.spawnRange);
         return 1;
     }
 
@@ -167,6 +187,7 @@ public final class SpawnerCommands {
         Rules.save();
         msg(c, "Updated " + r.id);
         return 1;
+        
     }
 
     private static int fail(CommandContext<CommandSourceStack> c) {
