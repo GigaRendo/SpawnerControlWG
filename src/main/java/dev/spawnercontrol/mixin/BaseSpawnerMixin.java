@@ -50,6 +50,7 @@ public abstract class BaseSpawnerMixin {
 
         SpawnerContext.region = r;
         SpawnerContext.always = r.always;
+        SpawnerContext.ignoreLight = r.ignoreLight;
     }
 
     @Inject(method = "serverTick", at = @At("RETURN"))
