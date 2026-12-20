@@ -3,6 +3,10 @@
   "minVersion": "0.8",
   "package": "dev.spawnercontrol.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["BaseSpawnerMixin", "LivingEntityMixin"],
+"mixins": [
+  "BaseSpawnerMixin",
+  "LivingEntityMixin",
+  "MonsterMixin"
+],
   "injectors": { "defaultRequire": 1 }
 }
