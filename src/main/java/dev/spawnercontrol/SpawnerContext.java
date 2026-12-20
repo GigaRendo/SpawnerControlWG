@@ -10,8 +10,9 @@ import java.lang.reflect.Method;
 public final class SpawnerContext {
     public static Rules.Region region;
     public static boolean always;
+    public static boolean ignoreLight;
 
-    public static void clear() { region = null; always = false; }
+    public static void clear() { region = null; always = false; ignoreLight = false; }
 
     public static void tag(Entity e) {
         Rules.Region r = region;
